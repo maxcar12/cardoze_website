@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Máximo R Cardoze M — Visualization Artist</title>
+  <meta name="description" content="Portfolio of Máximo R Cardoze M, architectural visualization artist — cinematic renderings, animations, and immersive 360° walkthroughs." />
+  <meta name="author" content="Máximo R Cardoze M" />
+  <meta property="og:title" content="Máximo R Cardoze M — Visualization Artist" />
+  <meta property="og:description" content="Cinematic architectural renderings, animations, and immersive walkthroughs." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="logos/rotating_logo/logo%20white%20G_red.png" />
+
+  <!-- GSAP for magnetic button animation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+
+  <!-- Fonts: Beau Rivage (script) + EB Garamond (serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Beau+Rivage&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================
+       CUSTOM PROPERTIES
+    ======================================== */
+    :root {
+      --black:      #000000;
+      --deep:       #060606;
+      --surface:    #0d0d0d;
+      --border:     rgba(255, 255, 255, 0.07);
+      --white:      #ffffff;
+      --green:      #5c7a4a;
+      --green-glow: rgba(92, 122, 74, 0.22);
+      --serif:      'EB Garamond', Georgia, serif;
+      --script:     'Beau Rivage', cursive;
+      --ease:       cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --gap:        120px;
+    }
+
+    /* ========================================
+       RESET & BASE
+    ======================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--serif);
+      font-size: 1rem;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, video { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ========================================
+       SCROLL REVEAL
+    ======================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.12s; }
+    .d2 { transition-delay: 0.24s; }
+    .d3 { transition-delay: 0.36s; }
+    .d4 { transition-delay: 0.48s; }
+
+    /* ========================================
+       NAV
+    ======================================== */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 52px;
+      transition: background 0.45s var(--ease), padding 0.45s var(--ease),
+                  border-color 0.45s;
+      border-bottom: 1px solid transparent;
+    }
+    .nav.solid {
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 14px 52px;
+      border-bottom-color: var(--border);
+    }
+
+    /* Nav logo — hidden; space kept for flex alignment */
+    .nav-logo { display: none; }
+
+    /* Nav center links */
+    .nav-links {
+      display: flex;
+      gap: 34px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.52);
+      transition: color 0.25s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    /* Nav right side: lang switcher */
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ── Language Switcher ── */
+    .lang-switcher { position: relative; }
+
+    .lang-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.55);
+      padding: 7px 12px;
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: border-color 0.25s, color 0.25s;
+    }
+    .lang-btn:hover {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: var(--white);
+    }
+    .lang-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .lang-btn .chevron {
+      width: 10px;
+      height: 10px;
+      transition: transform 0.25s;
+    }
+    .lang-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+
+    .lang-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 168px;
+      background: rgba(8, 8, 8, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 2px;
+      display: none;
+      flex-direction: column;
+      z-index: 400;
+      overflow: hidden;
+    }
+    .lang-dropdown.open { display: flex; }
+
+    .lang-opt {
+      background: none;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: rgba(255, 255, 255, 0.50);
+      font-family: var(--serif);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      padding: 13px 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+    .lang-opt:last-child { border-bottom: none; }
+    .lang-opt:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--white);
+    }
+    .lang-opt.active { color: var(--green); }
+
+    /* ========================================
+       HERO
+    ======================================== */
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    /* Slowly-spinning round logo watermark */
+    .hero-watermark {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: min(105vmin, 820px);
+      height: min(105vmin, 820px);
+      transform: translate(-50%, -50%);
+      filter: invert(1) hue-rotate(180deg);
+      opacity: 0.045;
+      animation: spinSlow 80s linear infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+    @keyframes spinSlow {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 28px;
+    }
+
+    /* Hero logo mark — logo white G_red.png at 2× size */
+    .hero-card {
+      width: min(600px, 90vw);
+      border-radius: 6px;
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+      margin-bottom: 52px;
+      opacity: 0;
+      animation: riseIn 1.1s var(--ease) 0.25s forwards;
+    }
+
+    .hero-headline {
+      font-family: var(--serif);
+      font-size: clamp(0.95rem, 2vw, 1.35rem);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.68);
+      max-width: 600px;
+      margin-bottom: 30px;
+      opacity: 0;
+      animation: riseIn 1s var(--ease) 0.55s forwards;
+    }
+
+    .hero-name {
+      font-family: var(--script);
+      font-size: clamp(3.6rem, 8.5vw, 7rem);
+      font-weight: 400;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 18px;
+      opacity: 0;
+      animation: riseIn 1s var(--ease) 0.8s forwards;
+    }
+
+    .hero-rule {
+      width: 44px;
+      height: 1px;
+      background: var(--green);
+      margin: 0 auto 16px;
+      opacity: 0;
+      animation: fadeOnly 0.9s ease 1.1s forwards;
+    }
+
+    .hero-sub {
+      font-size: 11px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.36);
+      opacity: 0;
+      animation: riseIn 0.9s var(--ease) 1.0s forwards;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOnly {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* Scroll cue */
+    .hero-scroll {
+      position: absolute;
+      bottom: 38px; left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.25);
+      opacity: 0;
+      animation: fadeOnly 1s ease 1.8s forwards;
+    }
+    .scroll-bar {
+      width: 1px;
+      height: 52px;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.30));
+      animation: pulse 2.4s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; }
+      50%       { opacity: 1; }
+    }
+
+    /* ========================================
+       SECTION CHROME
+    ======================================== */
+    .section { padding: var(--gap) 52px; }
+
+    .sec-head { margin-bottom: 48px; }
+
+    .sec-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.30em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 10px;
+    }
+
+    .sec-title {
+      font-family: var(--serif);
+      font-size: clamp(1.7rem, 3.2vw, 2.7rem);
+      font-weight: 400;
+      line-height: 1.18;
+      color: rgba(255, 255, 255, 0.86);
+      max-width: 520px;
+    }
+
+    /* ========================================
+       MEDIA GRID (2 × 2)
+    ======================================== */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .media-cell {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      aspect-ratio: 16 / 9;
+    }
+
+    .media-cell img,
+    .media-cell video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.75s var(--ease);
+    }
+
+    .media-cell:hover img,
+    .media-cell:hover video { transform: scale(1.055); }
+
+    /* Dark sheen */
+    .media-cell::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      transition: background 0.4s ease;
+      pointer-events: none;
+    }
+    .media-cell:hover::after { background: rgba(0, 0, 0, 0.25); }
+
+    /* Play icon overlay for videos */
+    .play-icon {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .media-cell:hover .play-icon { opacity: 1; }
+    .play-icon span {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.30);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .play-icon svg { width: 18px; height: 18px; fill: white; margin-left: 3px; }
+
+    /* Caption strip */
+    .media-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 3;
+      padding: 14px 16px;
+      background: linear-gradient(to top, rgba(0,0,0,0.60), transparent);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.48);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      pointer-events: none;
+    }
+    .media-cell:hover .media-caption { opacity: 1; transform: translateY(0); }
+
+    /* ========================================
+       SECTION DIVIDER
+    ======================================== */
+    .divider { width: 100%; height: 1px; background: var(--border); }
+
+    /* ========================================
+       WALKTHROUGHS
+    ======================================== */
+    .wt-section {
+      padding: var(--gap) 52px;
+      background: var(--deep);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .wt-item { display: block; cursor: pointer; }
+
+    .wt-thumb {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      background: var(--surface);
+    }
+
+    .wt-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.65s var(--ease);
+    }
+    .wt-item:hover .wt-thumb img { transform: scale(1.06); }
+
+    .wt-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.35s ease;
+    }
+    .wt-item:hover .wt-overlay { background: rgba(0, 0, 0, 0.52); }
+
+    .wt-bracket {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 18px; height: 18px;
+      border-top: 1px solid rgba(255,255,255,0.45);
+      border-right: 1px solid rgba(255,255,255,0.45);
+      opacity: 0;
+      transform: translate(4px, -4px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .wt-item:hover .wt-bracket { opacity: 1; transform: translate(0, 0); }
+
+    .wt-pill {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--white);
+      padding: 9px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease 0.05s, transform 0.3s ease 0.05s;
+    }
+    .wt-item:hover .wt-pill { opacity: 1; transform: translateY(0); }
+
+    .wt-caption {
+      margin-top: 12px;
+      font-size: 11px;
+      font-style: italic;
+      letter-spacing: 0.10em;
+      color: rgba(255, 255, 255, 0.32);
+      text-align: center;
+      transition: color 0.3s;
+    }
+    .wt-item:hover .wt-caption { color: rgba(255, 255, 255, 0.60); }
+
+    /* ========================================
+       FOOTER
+    ======================================== */
+    .footer {
+      padding: 88px 52px;
+      background: var(--black);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .footer-identity {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Footer logo: logo white G_red.png at 2× (100px) */
+    .footer-logo {
+      height: 100px;
+      width: auto;
+      opacity: 0.85;
+      transition: opacity 0.3s;
+      border-radius: 4px;
+    }
+    .footer-logo:hover { opacity: 1; }
+
+    .footer-name {
+      font-family: var(--script);
+      font-size: 2.1rem;
+      color: rgba(255, 255, 255, 0.68);
+    }
+    .footer-sub {
+      font-size: 10px;
+      letter-spacing: 0.30em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Social icons — 2× size (92px buttons, 40px icons) */
+    .social {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      transition: border-color 0.3s, background 0.3s, transform 0.3s;
+    }
+    .social-btn:hover {
+      border-color: var(--green);
+      background: var(--green-glow);
+      transform: translateY(-5px);
+    }
+
+    /* Full-colour icons (no invert) */
+    .social-btn img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      opacity: 0.82;
+      transition: opacity 0.3s;
+    }
+    .social-btn:hover img { opacity: 1; }
+
+    .footer-copy {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.15);
+      text-align: center;
+    }
+
+    /* ========================================
+       RESPONSIVE — full device range
+       Breakpoints:
+         2560+  : 4K / large TV
+         1920   : 1080p desktop / smart TV
+         1440   : large laptop / monitor
+         1280   : standard laptop / large tablet landscape
+         1024   : iPad Pro landscape / small desktop
+         860    : tablet portrait / large phone landscape
+         600    : large phone portrait
+         480    : mid-size phone
+         380    : small phone (iPhone SE etc.)
+    ======================================== */
+
+    /* ── 4K / large TV (≥ 2560px) ── */
+    @media (min-width: 2560px) {
+      :root { --gap: 180px; }
+      body { font-size: 1.25rem; }
+      .nav { padding: 32px 96px; }
+      .nav.solid { padding: 22px 96px; }
+      .section { padding: var(--gap) 96px; }
+      .wt-section { padding: var(--gap) 96px; }
+      .footer { padding: 140px 96px; }
+      .nav-links a { font-size: 13px; letter-spacing: 0.22em; }
+      .hero-name { font-size: clamp(7rem, 6vw, 10rem); }
+      .hero-card { width: min(900px, 55vw); }
+      .hero-headline { font-size: clamp(1.3rem, 1.5vw, 2rem); }
+      .sec-title { font-size: clamp(2.5rem, 2.5vw, 4rem); }
+      .wt-grid { gap: 28px; }
+      .social-btn { width: 120px; height: 120px; }
+      .social-btn img { width: 54px; height: 54px; }
+      .footer-logo { height: 130px; }
+    }
+
+    /* ── Full HD desktop / smart TV (1920px) ── */
+    @media (min-width: 1920px) and (max-width: 2559px) {
+      :root { --gap: 150px; }
+      .nav { padding: 28px 80px; }
+      .nav.solid { padding: 18px 80px; }
+      .section { padding: var(--gap) 80px; }
+      .wt-section { padding: var(--gap) 80px; }
+      .footer { padding: 120px 80px; }
+      .hero-card { width: min(740px, 50vw); }
+      .social-btn { width: 106px; height: 106px; }
+      .social-btn img { width: 46px; height: 46px; }
+    }
+
+    /* ── Large monitor / laptop (1280–1919px) ── */
+    @media (max-width: 1919px) and (min-width: 1280px) {
+      :root { --gap: 120px; }
+      /* default values — nothing changes */
+    }
+
+    /* ── iPad Pro landscape / small desktop (1024–1279px) ── */
+    @media (max-width: 1279px) and (min-width: 1025px) {
+      :root { --gap: 96px; }
+      .nav { padding: 20px 44px; }
+      .nav.solid { padding: 14px 44px; }
+      .section { padding: var(--gap) 44px; }
+      .wt-section { padding: var(--gap) 44px; }
+      .social-btn { width: 78px; height: 78px; }
+      .social-btn img { width: 34px; height: 34px; }
+    }
+
+    /* ── Tablet landscape / small desktop (≤ 1024px) ── */
+    @media (max-width: 1024px) {
+      :root { --gap: 90px; }
+      .social-btn { width: 72px; height: 72px; }
+      .social-btn img { width: 32px; height: 32px; }
+    }
+
+    /* ── Tablet portrait / large phone landscape (≤ 860px) ── */
+    @media (max-width: 860px) {
+      :root { --gap: 72px; }
+      .nav { padding: 16px 28px; }
+      .nav.solid { padding: 11px 28px; }
+      .section { padding: var(--gap) 28px; }
+      .wt-section { padding: var(--gap) 28px; }
+      .footer { padding: 64px 28px; }
+      .wt-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .nav-links { gap: 16px; }
+      .nav-links a { font-size: 10px; }
+      .social { gap: 16px; }
+      .social-btn { width: 62px; height: 62px; }
+      .social-btn img { width: 28px; height: 28px; }
+      .footer-logo { height: 80px; }
+    }
+
+    /* ── Large phone portrait (≤ 600px) ── */
+    @media (max-width: 600px) {
+      :root { --gap: 60px; }
+      .media-grid { grid-template-columns: 1fr; gap: 3px; }
+      .wt-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .hero-name { font-size: clamp(2.8rem, 14vw, 4.5rem); }
+      .hero-card { width: min(320px, 88vw); }
+      .hero-headline { font-size: 0.95rem; }
+      .nav-links { display: none; }
+      .social { gap: 12px; flex-wrap: wrap; justify-content: center; }
+      .social-btn { width: 56px; height: 56px; }
+      .social-btn img { width: 26px; height: 26px; }
+      .footer-logo { height: 64px; }
+      .footer-name { font-size: 1.7rem; }
+      .sec-title { font-size: clamp(1.5rem, 6vw, 2rem); }
+      .wt-caption { font-size: 10px; }
+    }
+
+    /* ── Mid phone (≤ 480px) ── */
+    @media (max-width: 480px) {
+      .nav { padding: 13px 18px; }
+      .nav.solid { padding: 10px 18px; }
+      .section { padding: var(--gap) 18px; }
+      .wt-section { padding: var(--gap) 18px; }
+      .footer { padding: 52px 18px; gap: 32px; }
+      .hero-card { width: min(280px, 86vw); }
+      .hero-name { font-size: clamp(2.4rem, 13vw, 3.8rem); }
+      .wt-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .social-btn { width: 50px; height: 50px; }
+      .social-btn img { width: 22px; height: 22px; }
+      .lang-btn { padding: 6px 8px; font-size: 10px; }
+    }
+
+    /* ── Small phone, e.g. iPhone SE (≤ 380px) ── */
+    @media (max-width: 380px) {
+      .hero-name { font-size: clamp(2rem, 12vw, 3rem); }
+      .hero-card { width: 92vw; }
+      .hero-headline { font-size: 0.88rem; }
+      .wt-grid { grid-template-columns: 1fr; gap: 14px; }
+      .media-grid { gap: 2px; }
+      .social-btn { width: 44px; height: 44px; }
+      .social-btn img { width: 20px; height: 20px; }
+      .social { gap: 8px; }
+    }
+
+    /* ── Landscape phone (short viewport) ── */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .hero { height: auto; min-height: 100svh; padding: 80px 28px 48px; }
+      .hero-watermark { width: 70vmin; height: 70vmin; }
+      .hero-scroll { display: none; }
+    }
+
+    /* ── TV / media-device: pointer coarse (touch screens) ── */
+    @media (pointer: coarse) {
+      .media-cell:hover img,
+      .media-cell:hover video { transform: none; }
+      .media-cell:hover::after { background: none; }
+      .media-caption { opacity: 1; transform: translateY(0); }
+      .wt-item:hover .wt-thumb img { transform: none; }
+      .social-btn:hover { transform: none; }
+    }
+
+    /* ========================================
+       MAGNETIC CTA SECTION
+    ======================================== */
+    .cta-section {
+      position: relative;
+      padding: var(--gap) 52px;
+      background: #050505;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 60px;
+      cursor: none;
+      overflow: hidden;
+    }
+
+    /* Subtle grid texture */
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+    }
+
+    .cta-headline-group {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+    .cta-headline {
+      font-family: var(--serif);
+      font-size: clamp(2.8rem, 5.5vw, 5.5rem);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.01em;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 12px;
+    }
+    .cta-sub-text {
+      font-family: var(--serif);
+      font-size: clamp(1.1rem, 2vw, 1.6rem);
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Activation card */
+    .cta-card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      width: min(480px, 90vw);
+      padding: 28px 32px;
+      background: #111111;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      cursor: none;
+      will-change: transform;
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+    .cta-card.engaged {
+      box-shadow: 0 0 80px rgba(220, 38, 38, 0.12);
+      border-color: rgba(220, 38, 38, 0.22);
+    }
+
+    /* Status text */
+    .cta-status {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 400;
+      line-height: 1;
+      color: #4ade80;
+      transition: color 0.35s ease;
+      white-space: nowrap;
+    }
+    .cta-status.engaged { color: #dc2626; }
+
+    /* Icon circle */
+    .cta-icon-wrap {
+      flex-shrink: 0;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background 0.35s ease, border-color 0.35s ease;
+      border: 2px solid transparent;
+    }
+    .cta-icon-wrap.engaged {
+      background: #000000;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .cta-icon-wrap img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Floating dot cursor */
+    .mag-dot {
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      border-radius: 50%;
+      background: #4ade80;
+      width: 18px;
+      height: 18px;
+      opacity: 0;
+      transition:
+        opacity 0.3s ease,
+        background 0.35s ease,
+        width 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        height 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        border-radius 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        border 0.35s ease;
+      will-change: transform, opacity;
+      /* use translate instead of top/left for GPU compositing */
+      transform: translate(-200px, -200px);
+    }
+    .mag-dot.visible { opacity: 1; }
+    .mag-dot.engaged {
+      background: rgba(220, 38, 38, 0.16);
+      border: 1px solid rgba(220, 38, 38, 0.40);
+    }
+
+    @media (pointer: coarse) {
+      .cta-section { cursor: auto; }
+      .mag-dot { display: none !important; }
+    }
+
+    @media (max-width: 600px) {
+      .cta-section { padding: var(--gap) 20px; gap: 44px; }
+      .cta-card { padding: 22px 22px; gap: 20px; }
+      .cta-icon-wrap { width: 52px; height: 52px; }
+      .cta-icon-wrap img { width: 44px; height: 44px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════ -->
+  <header class="nav" id="nav" role="banner">
+
+    <!-- Small round logo (nav mark) -->
+    <img
+      class="nav-logo"
+      src="logos/rotating_logo/round logo white G_gree.png"
+      alt="Studio mark"
+    />
+
+    <!-- Centre nav links -->
+    <nav aria-label="Site navigation">
+      <ul class="nav-links">
+        <li><a href="#creative"      data-i18n="nav_creative">Creative</a></li>
+        <li><a href="#interiors"     data-i18n="nav_interiors">Interiors</a></li>
+        <li><a href="#exteriors"     data-i18n="nav_exteriors">Exteriors</a></li>
+        <li><a href="#walkthroughs"  data-i18n="nav_walkthroughs">Walkthroughs</a></li>
+        <li><a href="#contact"       data-i18n="nav_contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <!-- Right: language switcher -->
+    <div class="nav-right">
+      <div class="lang-switcher" id="lang-switcher">
+        <button class="lang-btn" id="lang-btn"
+                aria-haspopup="listbox" aria-expanded="false"
+                title="Select language">
+          <!-- Globe SVG -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3.5 9h17M3.5 15h17M12 3c-2.5 3-4 5.7-4 9s1.5 6 4 9M12 3c2.5 3 4 5.7 4 9s-1.5 6-4 9"/>
+          </svg>
+          <span id="lang-current">EN</span>
+          <!-- Chevron -->
+          <svg class="chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 3.5l3 3 3-3"/>
+          </svg>
+        </button>
+
+        <div class="lang-dropdown" id="lang-dropdown" role="listbox" aria-label="Language">
+          <button class="lang-opt active" data-lang="en" data-label="EN" role="option">
+            EN &mdash; English
+          </button>
+          <button class="lang-opt" data-lang="es" data-label="ES" role="option">
+            ES &mdash; Español
+          </button>
+          <button class="lang-opt" data-lang="fr" data-label="FR" role="option">
+            FR &mdash; Français
+          </button>
+          <button class="lang-opt" data-lang="zh" data-label="中文" role="option">
+            中文 &mdash; Mandarin
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </header>
+
+
+  <!-- ══════════════════════════════════════
+       HERO
+  ══════════════════════════════════════ -->
+  <section class="hero" aria-label="Introduction">
+
+    <!-- Slowly spinning round-logo watermark -->
+    <img
+      class="hero-watermark"
+      src="logos/rotating_logo/round logo white G_gree.png"
+      alt="" aria-hidden="true"
+    />
+
+    <div class="hero-content">
+      <!--
+        Hero mark: logo white G_red.png at 2× size (600px).
+        Displayed as a card / brand presentation on the dark hero.
+      -->
+      <img
+        class="hero-card"
+        src="logos/rotating_logo/logo white G_red.png"
+        alt="Máximo R Cardoze M studio mark"
+      />
+
+      <p class="hero-headline" data-i18n="hero_headline" data-html>
+        Virtually exploring ideas as they become<br />concrete entities out of dreams
+      </p>
+
+      <h1 class="hero-name">Máximo R Cardoze M</h1>
+
+      <div class="hero-rule" aria-hidden="true"></div>
+
+      <p class="hero-sub" data-i18n="hero_sub">Visualization Artist</p>
+    </div>
+
+    <div class="hero-scroll" aria-hidden="true">
+      <div class="scroll-bar"></div>
+      <span data-i18n="scroll">Scroll</span>
+    </div>
+
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       01 — CREATIVE VISUALS
+  ══════════════════════════════════════ -->
+  <section class="section" id="creative" aria-labelledby="lbl-creative">
+    <div class="sec-head reveal">
+      <span class="sec-label" data-i18n="sec01_label">01 — Creative</span>
+      <h2 class="sec-title" id="lbl-creative" data-i18n="sec01_title" data-html>
+        Explore some examples<br />of creative visualization
+      </h2>
+    </div>
+
+    <div class="media-grid">
+
+      <!-- Video: Berean Night (replaces kling_desintegration_animated.mp4) -->
+      <div class="media-cell reveal d1">
+        <video autoplay muted loop playsinline preload="metadata"
+               aria-label="Berean night exterior animation">
+          <source src="renderings_library/exterior_animations/kling_Berean_night_vid.mp4" type="video/mp4" />
+        </video>
+        <div class="play-icon" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </div>
+        <p class="media-caption">Berean Night</p>
+      </div>
+
+      <!-- Video: Surreal City Walk (replaces archviz training after.jpg) -->
+      <div class="media-cell reveal d2">
+        <video autoplay muted loop playsinline preload="metadata"
+               aria-label="Surreal city walk animation">
+          <source src="renderings_library/creative_visual_animations/kling_surreal_city_walk.mp4" type="video/mp4" />
+        </video>
+        <div class="play-icon" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </div>
+        <p class="media-caption">Surreal City Walk</p>
+      </div>
+
+      <!-- Image: cracked surface (unchanged) -->
+      <div class="media-cell reveal d3">
+        <img
+          src="renderings_library/creative_visual/C01_opt_B%26A_particles_cracked.jpg"
+          alt="Cracked surface particle visualization"
+          loading="lazy"
+        />
+        <p class="media-caption">Particle Surface</p>
+      </div>
+
+      <!-- Video: Lake Techno Egg (replaces kling_gothic_fantasy_temple0.mp4) -->
+      <div class="media-cell reveal d4">
+        <video autoplay muted loop playsinline preload="metadata"
+               aria-label="Lake techno egg creative animation">
+          <source src="renderings_library/creative_visual_animations/kling_lake_techno_egg.mp4" type="video/mp4" />
+        </video>
+        <div class="play-icon" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </div>
+        <p class="media-caption">Lake Techno Egg</p>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ══════════════════════════════════════
+       02 — INTERIOR RENDERINGS
+  ══════════════════════════════════════ -->
+  <section class="section" id="interiors" aria-labelledby="lbl-interiors">
+    <div class="sec-head reveal">
+      <span class="sec-label" data-i18n="sec02_label">02 — Interiors</span>
+      <h2 class="sec-title" id="lbl-interiors" data-i18n="sec02_title">Interior renderings</h2>
+    </div>
+
+    <div class="media-grid">
+
+      <div class="media-cell reveal d1">
+        <img
+          src="renderings_library/interior_renderings/TWA Queen 01.jpg"
+          alt="TWA Queen suite — luxury hotel interior rendering"
+          loading="lazy"
+        />
+        <p class="media-caption">TWA Queen Suite</p>
+      </div>
+
+      <div class="media-cell reveal d2">
+        <video autoplay muted loop playsinline preload="metadata"
+               aria-label="Kitchen interior animation">
+          <source src="renderings_library/interior_animations/kitchen acivity.mp4" type="video/mp4" />
+        </video>
+        <div class="play-icon" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </div>
+        <p class="media-caption">Kitchen Animation</p>
+      </div>
+
+      <div class="media-cell reveal d3">
+        <video autoplay muted loop playsinline preload="metadata"
+               aria-label="Living room interior animation">
+          <source src="renderings_library/interior_animations/living room chat.mp4" type="video/mp4" />
+        </video>
+        <div class="play-icon" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </div>
+        <p class="media-caption">Living Room Animation</p>
+      </div>
+
+      <div class="media-cell reveal d4">
+        <img
+          src="renderings_library/interior_renderings/TUMI_offices_C07.jpg"
+          alt="TUMI offices interior — open-plan workspace rendering"
+          loading="lazy"
+        />
+        <p class="media-caption">TUMI Offices</p>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+
+  <!-- ══════════════════════════════════════
+       03 — EXTERIOR RENDERINGS
+  ══════════════════════════════════════ -->
+  <section class="section" id="exteriors" aria-labelledby="lbl-exteriors">
+    <div class="sec-head reveal">
+      <span class="sec-label" data-i18n="sec03_label">03 — Exteriors</span>
+      <h2 class="sec-title" id="lbl-exteriors" data-i18n="sec03_title">Exterior renderings</h2>
+    </div>
+
+    <div class="media-grid">
+
+      <div class="media-cell reveal d1">
+        <video autoplay muted loop playsinline preload="metadata"
+               aria-label="Cinematic pool exterior animation">
+          <source src="renderings_library/exterior_animations/Cinematic_Pool_Animation_From_Images.mp4" type="video/mp4" />
+        </video>
+        <div class="play-icon" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </div>
+        <p class="media-caption">Cinematic Pool</p>
+      </div>
+
+      <div class="media-cell reveal d2">
+        <img
+          src="renderings_library/exterior_renderings/Zetlin view 01 with landscape.jpg"
+          alt="Zetlin residence exterior at dusk with landscaping"
+          loading="lazy"
+        />
+        <p class="media-caption">Zetlin Residence</p>
+      </div>
+
+      <div class="media-cell reveal d3">
+        <img
+          src="renderings_library/exterior_renderings/Ericcson_HL_04.jpg"
+          alt="Ericcson HL commercial exterior rendering at twilight"
+          loading="lazy"
+        />
+        <p class="media-caption">Ericcson HL</p>
+      </div>
+
+      <div class="media-cell reveal d4">
+        <video autoplay muted loop playsinline preload="metadata"
+               aria-label="Elton Plaza retail firefly animation">
+          <source src="renderings_library/exterior_animations/Elton Plaza Retail_Fire Fly animation.mp4" type="video/mp4" />
+        </video>
+        <div class="play-icon" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </div>
+        <p class="media-caption">Elton Plaza Retail</p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       04 — WALKTHROUGHS
+  ══════════════════════════════════════ -->
+  <section class="wt-section" id="walkthroughs" aria-labelledby="lbl-wt">
+    <div class="sec-head reveal">
+      <span class="sec-label" data-i18n="sec04_label">04 — Immersive</span>
+      <h2 class="sec-title" id="lbl-wt" data-i18n="sec04_title" data-html>
+        Surround yourself<br />with your ideas
+      </h2>
+    </div>
+
+    <div class="wt-grid">
+
+      <a class="wt-item reveal d1"
+         href="https://tpotbox.com/SBWL/SBWL_test.html"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Explore interactive walkthrough — Space 1">
+        <div class="wt-thumb">
+          <img src="renderings_library/walkthroughs_ps/image01.png"
+               alt="Walkthrough preview — Space 1" loading="lazy" />
+          <div class="wt-overlay">
+            <div class="wt-bracket" aria-hidden="true"></div>
+            <span class="wt-pill" data-i18n="wt_pill">Explore</span>
+          </div>
+        </div>
+        <p class="wt-caption" data-i18n="wt_caption">click on the image to explore the space</p>
+      </a>
+
+      <a class="wt-item reveal d2"
+         href="https://tpotbox.com/G_CH/Gloucester_clubhouse.html"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Explore interactive walkthrough — Gloucester Clubhouse">
+        <div class="wt-thumb">
+          <img src="renderings_library/walkthroughs_ps/image02.png"
+               alt="Walkthrough preview — Gloucester Clubhouse" loading="lazy" />
+          <div class="wt-overlay">
+            <div class="wt-bracket" aria-hidden="true"></div>
+            <span class="wt-pill" data-i18n="wt_pill">Explore</span>
+          </div>
+        </div>
+        <p class="wt-caption" data-i18n="wt_caption">click on the image to explore the space</p>
+      </a>
+
+      <a class="wt-item reveal d3"
+         href="https://tpotbox.com/Kinsley_CH/K_thru.html"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Explore interactive walkthrough — Kinsley Clubhouse">
+        <div class="wt-thumb">
+          <img src="renderings_library/walkthroughs_ps/image03.png"
+               alt="Walkthrough preview — Kinsley Clubhouse" loading="lazy" />
+          <div class="wt-overlay">
+            <div class="wt-bracket" aria-hidden="true"></div>
+            <span class="wt-pill" data-i18n="wt_pill">Explore</span>
+          </div>
+        </div>
+        <p class="wt-caption" data-i18n="wt_caption">click on the image to explore the space</p>
+      </a>
+
+      <a class="wt-item reveal d4"
+         href="https://tpotbox.com/pan_UB/Freehold_Main_Street_UB.html"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Explore interactive walkthrough — Freehold Main Street">
+        <div class="wt-thumb">
+          <img src="renderings_library/walkthroughs_ps/image04.png"
+               alt="Walkthrough preview — Freehold Main Street" loading="lazy" />
+          <div class="wt-overlay">
+            <div class="wt-bracket" aria-hidden="true"></div>
+            <span class="wt-pill" data-i18n="wt_pill">Explore</span>
+          </div>
+        </div>
+        <p class="wt-caption" data-i18n="wt_caption">click on the image to explore the space</p>
+      </a>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       MAGNETIC CTA — before footer
+  ══════════════════════════════════════ -->
+
+  <!-- Floating dot: lives at <body> level so fixed positioning works across scroll -->
+  <div class="mag-dot" id="magDot" aria-hidden="true"></div>
+
+  <section class="cta-section reveal" id="ctaSection" aria-label="Get in contact">
+
+    <!-- Headline group -->
+    <div class="cta-headline-group reveal">
+      <h2 class="cta-headline" data-i18n="cta_headline">Get in contact</h2>
+      <p class="cta-sub-text" data-i18n="cta_sub">Or find out more</p>
+    </div>
+
+    <!--
+      Activation rectangle:
+      • White circle + round logo black G_green.png  → default (Ready / green)
+      • Black circle + round logo white G_red.png    → engaged (Engaged / red)
+    -->
+    <div class="cta-card" id="ctaCard" role="button" tabindex="0"
+         aria-label="Contact or find out more">
+      <span class="cta-status" id="ctaStatus" data-i18n="cta_ready">Ready</span>
+      <div class="cta-icon-wrap" id="ctaIconWrap">
+        <img id="ctaIconImg"
+             src="logos/rotating_logo/round logo black G_green.png"
+             alt="Studio mark" />
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ══════════════════════════════════════
+       FOOTER / CONTACT
+  ══════════════════════════════════════ -->
+  <footer class="footer" id="contact" role="contentinfo">
+
+    <div class="footer-identity reveal">
+      <!--
+        Footer logo: logo white G_red.png at 2× height (100px).
+        Displayed at full colour (no invert filter) on dark background.
+      -->
+      <img
+        class="footer-logo"
+        src="logos/rotating_logo/logo white G_red.png"
+        alt="Studio mark"
+      />
+      <span class="footer-name">Máximo R Cardoze M</span>
+      <span class="footer-sub" data-i18n="footer_sub">Visualization Artist</span>
+    </div>
+
+    <!-- Social links — icons at 2× size (92px buttons / 40px images) -->
+    <nav class="social reveal d1" aria-label="Social media links">
+
+      <a class="social-btn"
+         href="mailto:maximocardoze@gmail.com"
+         aria-label="Send email via Gmail" title="Gmail">
+        <img src="logos/SM_logos/google mail.png" alt="Gmail" />
+      </a>
+
+      <a class="social-btn"
+         href="https://www.instagram.com/maxcar12?igsh=dGg0b204b29rZDl2"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Instagram — @maxcar12" title="Instagram">
+        <img src="logos/SM_logos/IG.png" alt="Instagram" />
+      </a>
+
+      <a class="social-btn"
+         href="https://www.linkedin.com/in/maximo-cardoze-a25aa312"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="LinkedIn profile" title="LinkedIn">
+        <img src="logos/SM_logos/linkedin.png" alt="LinkedIn" />
+      </a>
+
+      <a class="social-btn"
+         href="https://x.com/mxm_car12"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="X — @mxm_car12" title="X">
+        <img src="logos/SM_logos/X.png" alt="X" />
+      </a>
+
+      <a class="social-btn"
+         href="https://youtube.com/@maxcar12?si=lZf0f9gMPiqiRNzL"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="YouTube — @maxcar12" title="YouTube">
+        <img src="logos/SM_logos/youtube.png" alt="YouTube" />
+      </a>
+
+      <a class="social-btn"
+         href="https://www.behance.net/gallery/62892377/Porfolio"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Portfolio" title="Portfolio">
+        <img src="logos/SM_logos/Portfolio.png" alt="Portfolio" />
+      </a>
+
+    </nav>
+
+    <p class="footer-copy reveal d2" data-i18n="footer_copy">
+      &copy; 2025 Máximo R Cardoze M &mdash; All rights reserved
+    </p>
+
+  </footer>
+
+
+  <!-- ══════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════ -->
+  <script>
+    'use strict';
+
+    /* ─────────────────────────────────────
+       NAV: solid background on scroll
+    ───────────────────────────────────── */
+    const navEl = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      navEl.classList.toggle('solid', window.scrollY > 70);
+    }, { passive: true });
+
+    /* ─────────────────────────────────────
+       SCROLL REVEAL
+    ───────────────────────────────────── */
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.10, rootMargin: '0px 0px -32px 0px' }
+    );
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* ─────────────────────────────────────
+       TRANSLATIONS
+       Also exposed as window.CARDOZE_T so the magnetic-button script
+       (a separate <script> block) can read the active language strings.
+    ───────────────────────────────────── */
+    const T = window.CARDOZE_T = {
+      en: {
+        nav_creative:     'Creative',
+        nav_interiors:    'Interiors',
+        nav_exteriors:    'Exteriors',
+        nav_walkthroughs: 'Walkthroughs',
+        nav_contact:      'Contact',
+        scroll:           'Scroll',
+        hero_headline:    'Virtually exploring ideas as they become<br />concrete entities out of dreams',
+        hero_sub:         'Visualization Artist',
+        sec01_label:      '01 — Creative',
+        sec01_title:      'Explore some examples<br />of creative visualization',
+        sec02_label:      '02 — Interiors',
+        sec02_title:      'Interior renderings',
+        sec03_label:      '03 — Exteriors',
+        sec03_title:      'Exterior renderings',
+        sec04_label:      '04 — Immersive',
+        sec04_title:      'Surround yourself<br />with your ideas',
+        wt_pill:          'Explore',
+        wt_caption:       'click on the image to explore the space',
+        cta_headline:     'Get in contact',
+        cta_sub:          'Or find out more',
+        cta_ready:        'Ready',
+        cta_engaged:      'Engaged',
+        footer_sub:       'Visualization Artist',
+        footer_copy:      '\u00A9 2025 M\u00E1ximo R Cardoze M \u2014 All rights reserved',
+      },
+      es: {
+        nav_creative:     'Creativo',
+        nav_interiors:    'Interiores',
+        nav_exteriors:    'Exteriores',
+        nav_walkthroughs: 'Recorridos',
+        nav_contact:      'Contacto',
+        scroll:           'Desplazar',
+        hero_headline:    'Explorando virtualmente ideas mientras<br />se convierten en entidades concretas nacidas de los sue\u00F1os',
+        hero_sub:         'Artista de Visualizaci\u00F3n',
+        sec01_label:      '01 — Creativo',
+        sec01_title:      'Explora algunos ejemplos<br />de visualizaci\u00F3n creativa',
+        sec02_label:      '02 — Interiores',
+        sec02_title:      'Renders de interiores',
+        sec03_label:      '03 — Exteriores',
+        sec03_title:      'Renders de exteriores',
+        sec04_label:      '04 — Inmersivo',
+        sec04_title:      'Rod\u00E9ate<br />de tus ideas',
+        wt_pill:          'Explorar',
+        wt_caption:       'haz clic en la imagen para explorar el espacio',
+        cta_headline:     'Ponte en contacto',
+        cta_sub:          'O descubre m\u00E1s',
+        cta_ready:        'Listo',
+        cta_engaged:      'Activo',
+        footer_sub:       'Artista de Visualizaci\u00F3n',
+        footer_copy:      '\u00A9 2025 M\u00E1ximo R Cardoze M \u2014 Todos los derechos reservados',
+      },
+      fr: {
+        nav_creative:     'Cr\u00E9atif',
+        nav_interiors:    'Int\u00E9rieurs',
+        nav_exteriors:    'Ext\u00E9rieurs',
+        nav_walkthroughs: 'Visites virtuelles',
+        nav_contact:      'Contact',
+        scroll:           'D\u00E9filer',
+        hero_headline:    'Explorer virtuellement des id\u00E9es qui deviennent<br />des entit\u00E9s concr\u00E8tes n\u00E9es des r\u00EAves',
+        hero_sub:         'Artiste en Visualisation',
+        sec01_label:      '01 — Cr\u00E9atif',
+        sec01_title:      'Quelques exemples<br />de visualisation cr\u00E9ative',
+        sec02_label:      '02 — Int\u00E9rieurs',
+        sec02_title:      "Rendus d\u2019int\u00E9rieurs",
+        sec03_label:      '03 — Ext\u00E9rieurs',
+        sec03_title:      "Rendus d\u2019ext\u00E9rieurs",
+        sec04_label:      '04 — Immersif',
+        sec04_title:      "Entourez-vous<br />de vos id\u00E9es",
+        wt_pill:          'Explorer',
+        wt_caption:       "cliquez sur l\u2019image pour explorer l\u2019espace",
+        cta_headline:     'Prendre contact',
+        cta_sub:          'Ou en savoir plus',
+        cta_ready:        'Pr\u00EAt',
+        cta_engaged:      'Engag\u00E9',
+        footer_sub:       'Artiste en Visualisation',
+        footer_copy:      '\u00A9 2025 M\u00E1ximo R Cardoze M \u2014 Tous droits r\u00E9serv\u00E9s',
+      },
+      zh: {
+        nav_creative:     '\u521B\u610F',
+        nav_interiors:    '\u5BA4\u5185',
+        nav_exteriors:    '\u5BA4\u5916',
+        nav_walkthroughs: '\u865A\u62DF\u6E38\u89C8',
+        nav_contact:      '\u8054\u7CFB',
+        scroll:           '\u6EDA\u52A8',
+        hero_headline:    '\u865A\u62DF\u63A2\u7D22\u521B\u610F\uff0c<br />\u8BA9\u68A6\u60F3\u5316\u4E3A\u5177\u4F53\u7684\u73B0\u5B9E',
+        hero_sub:         '\u89C6\u89C9\u827A\u672F\u5BB6',
+        sec01_label:      '01 \u2014 \u521B\u610F',
+        sec01_title:      '\u63A2\u7D22\u521B\u610F\u89C6\u89C9\u5316<br />\u7684\u7CBE\u5F69\u6848\u4F8B',
+        sec02_label:      '02 \u2014 \u5BA4\u5185',
+        sec02_title:      '\u5BA4\u5185\u6E32\u67D3',
+        sec03_label:      '03 \u2014 \u5BA4\u5916',
+        sec03_title:      '\u5BA4\u5916\u6E32\u67D3',
+        sec04_label:      '04 \u2014 \u6C89\u6D78\u5F0F',
+        sec04_title:      '\u8BA9\u521B\u610F<br />\u5305\u56F4\u4F60',
+        wt_pill:          '\u63A2\u7D22',
+        wt_caption:       '\u70B9\u51FB\u56FE\u7247\u63A2\u7D22\u7A7A\u95F4',
+        cta_headline:     '\u8054\u7CFB\u6211\u4EEC',
+        cta_sub:          '\u6216\u4E86\u89E3\u66F4\u591A',
+        cta_ready:        '\u5C31\u7EEA',
+        cta_engaged:      '\u5DF2\u8FDE\u63A5',
+        footer_sub:       '\u89C6\u89C9\u827A\u672F\u5BB6',
+        footer_copy:      '\u00A9 2025 M\u00E1ximo R Cardoze M \u2014 \u7248\u6743\u6240\u6709',
+      },
+    };
+
+    /* ─────────────────────────────────────
+       APPLY LANGUAGE
+    ───────────────────────────────────── */
+    function applyLanguage(lang) {
+      const dict = T[lang];
+      if (!dict) return;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] === undefined) return;
+        if (el.hasAttribute('data-html')) {
+          el.innerHTML = dict[key];
+        } else {
+          el.textContent = dict[key];
+        }
+      });
+
+      // Update <html lang> attribute
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+
+      // Persist preference
+      try { localStorage.setItem('cardoze-lang', lang); } catch (_) {}
+    }
+
+    /* ─────────────────────────────────────
+       LANGUAGE SWITCHER UI
+    ───────────────────────────────────── */
+    const langBtn      = document.getElementById('lang-btn');
+    const langDropdown = document.getElementById('lang-dropdown');
+    const langCurrent  = document.getElementById('lang-current');
+    const langOpts     = document.querySelectorAll('.lang-opt');
+
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = langDropdown.classList.toggle('open');
+      langBtn.setAttribute('aria-expanded', open);
+    });
+
+    // Close on outside click
+    document.addEventListener('click', () => {
+      langDropdown.classList.remove('open');
+      langBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    // Language option click
+    langOpts.forEach(opt => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const lang  = opt.getAttribute('data-lang');
+        const label = opt.getAttribute('data-label');
+        applyLanguage(lang);
+        langCurrent.textContent = label;
+        langOpts.forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        langDropdown.classList.remove('open');
+        langBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Init from localStorage (fallback: 'en')
+    (function init() {
+      let saved = 'en';
+      try { saved = localStorage.getItem('cardoze-lang') || 'en'; } catch (_) {}
+      if (!T[saved]) saved = 'en';
+      const matchedOpt = document.querySelector(`.lang-opt[data-lang="${saved}"]`);
+      if (matchedOpt) {
+        langCurrent.textContent = matchedOpt.getAttribute('data-label');
+        langOpts.forEach(o => o.classList.remove('active'));
+        matchedOpt.classList.add('active');
+      }
+      if (saved !== 'en') applyLanguage(saved);
+    })();
+
+  </script>
+
+  <!-- ══════════════════════════════════════
+       MAGNETIC CTA — vanilla JS + GSAP
+  ══════════════════════════════════════ -->
+  <script>
+  (function () {
+    'use strict';
+
+    /* ── Asset paths ── */
+    const GREEN_LOGO = 'logos/rotating_logo/round logo black G_green.png';
+    const RED_LOGO   = 'logos/rotating_logo/round logo white G_red.png';
+
+    /* ── DOM refs ── */
+    const dot      = document.getElementById('magDot');
+    const section  = document.getElementById('ctaSection');
+    const card     = document.getElementById('ctaCard');
+    const statusEl = document.getElementById('ctaStatus');
+    const iconWrap = document.getElementById('ctaIconWrap');
+    const iconImg  = document.getElementById('ctaIconImg');
+
+    if (!dot || !section || !card) return;
+
+    /* Skip on touch devices */
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) return;
+
+    /* ── State ── */
+    let curX = -200, curY = -200;
+    let targetX = -200, targetY = -200;
+    let isEngaged   = false;
+    let isInSection = false;
+    let rafId       = null;
+
+    /* Magnetic card drift */
+    let cardDriftX = 0, cardDriftY = 0;
+    let cardTargetX = 0, cardTargetY = 0;
+
+    /* ── Lerp helper ── */
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    /* ── Main animation loop ── */
+    function tick() {
+      rafId = requestAnimationFrame(tick);
+
+      /* Lerp dot toward mouse */
+      curX = lerp(curX, targetX, 0.115);
+      curY = lerp(curY, targetY, 0.115);
+
+      /* Position dot when not snapped */
+      if (!isEngaged) {
+        dot.style.transform = 'translate(' + (curX - 9) + 'px,' + (curY - 9) + 'px)';
+      }
+
+      /* Lerp card magnetic drift back to zero */
+      cardDriftX = lerp(cardDriftX, cardTargetX, 0.10);
+      cardDriftY = lerp(cardDriftY, cardTargetY, 0.10);
+      card.style.transform = 'translate(' + cardDriftX + 'px,' + cardDriftY + 'px)';
+    }
+
+    /* ── Section enter / leave ── */
+    section.addEventListener('mouseenter', function () {
+      isInSection = true;
+      dot.classList.add('visible');
+      if (!rafId) tick();
+    });
+
+    section.addEventListener('mouseleave', function () {
+      isInSection = false;
+      dot.classList.remove('visible');
+      if (isEngaged) disengage();
+      cardTargetX = 0;
+      cardTargetY = 0;
+    });
+
+    /* ── Mouse move inside section — update dot target ── */
+    section.addEventListener('mousemove', function (e) {
+      targetX = e.clientX;
+      targetY = e.clientY;
+    });
+
+    /* ── Card hover: engage / disengage ── */
+    card.addEventListener('mouseenter', function () {
+      engage();
+    });
+
+    card.addEventListener('mouseleave', function () {
+      disengage();
+      cardTargetX = 0;
+      cardTargetY = 0;
+    });
+
+    /* Magnetic drift while hovering card */
+    card.addEventListener('mousemove', function (e) {
+      if (!isEngaged) return;
+      var rect = card.getBoundingClientRect();
+      var cx = rect.left + rect.width  / 2;
+      var cy = rect.top  + rect.height / 2;
+      cardTargetX = (e.clientX - cx) * 0.16;
+      cardTargetY = (e.clientY - cy) * 0.16;
+    });
+
+    /* ── Keyboard support for the card (Enter / Space) ── */
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        /* Navigate to #contact (footer) */
+        document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+
+    /* Click the card → scroll to footer */
+    card.addEventListener('click', function () {
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    /* ── Engage: dot snaps to card, turns red ── */
+    function engage() {
+      isEngaged = true;
+      var rect = card.getBoundingClientRect();
+      var pad  = 14;
+      var w = rect.width  + pad * 2;
+      var h = rect.height + pad * 2;
+      var x = rect.left - pad;
+      var y = rect.top  - pad;
+
+      /* Size the dot to cover the card */
+      dot.style.width        = w + 'px';
+      dot.style.height       = h + 'px';
+      dot.style.borderRadius = '22px';
+      dot.style.transform    = 'translate(' + x + 'px,' + y + 'px)';
+      dot.classList.add('engaged');
+
+      /* Status text — read the translated string from the window dictionary
+         exposed by the first script block as window.CARDOZE_T */
+      statusEl.classList.add('engaged');
+      statusEl.textContent = ctaString('cta_engaged', 'Engaged');
+
+      /* Icon: black circle + white/red logo */
+      iconWrap.classList.add('engaged');
+      iconImg.src = RED_LOGO;
+
+      /* Card glow */
+      card.classList.add('engaged');
+    }
+
+    /* ── Disengage: dot shrinks back, turns green ── */
+    function disengage() {
+      isEngaged = false;
+
+      /* Restore dot to small circle; position will be corrected in tick() */
+      dot.style.width        = '18px';
+      dot.style.height       = '18px';
+      dot.style.borderRadius = '50%';
+      dot.classList.remove('engaged');
+
+      /* Status text */
+      statusEl.classList.remove('engaged');
+      statusEl.textContent = ctaString('cta_ready', 'Ready');
+
+      /* Icon: white circle + black/green logo */
+      iconWrap.classList.remove('engaged');
+      iconImg.src = GREEN_LOGO;
+
+      /* Card */
+      card.classList.remove('engaged');
+    }
+
+    /* ── Helper: get translated CTA string from shared window dict ── */
+    function ctaString(key, fallback) {
+      var lang   = (document.querySelector('.lang-opt.active') || {}).getAttribute('data-lang') || 'en';
+      var dict   = window.CARDOZE_T && window.CARDOZE_T[lang];
+      return (dict && dict[key]) ? dict[key] : fallback;
+    }
+
+    /* ── Re-sync status text whenever language changes ── */
+    document.querySelectorAll('.lang-opt').forEach(function (opt) {
+      opt.addEventListener('click', function () {
+        setTimeout(function () {
+          statusEl.textContent = isEngaged
+            ? ctaString('cta_engaged', 'Engaged')
+            : ctaString('cta_ready',   'Ready');
+        }, 20);
+      });
+    });
+
+  })();
+  </script>
+
+</body>
+</html>
